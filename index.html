@@ -1,9 +1,85 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <title>Test Deployment</title>
-  </head>
-  <body>
-    <h1>Vercel</h1>
-  </body>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Solana Wallet Connect</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Solana web3 -->
+  <script src="https://unpkg.com/@solana/web3.js@latest/lib/index.iife.js"></script>
+</head>
+
+<body class="bg-gradient-to-br from-purple-600 via-indigo-600 to-blue-600 min-h-screen flex items-center justify-center">
+
+  <div class="bg-white shadow-2xl rounded-2xl p-8 w-full max-w-md text-center">
+
+    <h1 class="text-2xl font-bold mb-2">
+      Solana Wallet
+    </h1>
+
+    <p class="text-gray-500 mb-6">
+      Connect your wallet to continue
+    </p>
+
+    <button
+      onclick="connectWallet()"
+      class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3 rounded-xl transition duration-200 shadow-md"
+    >
+      Connect Wallet
+    </button>
+
+    <div class="mt-6">
+
+      <p id="status" class="text-gray-600 text-sm">
+        Not connected
+      </p>
+
+      <p id="balance" class="text-gray-800 font-medium mt-2">
+      </p>
+
+    </div>
+
+  </div>
+
+  <script>
+    async function connectWallet() {
+      try {
+        const provider = window.solana;
+
+        if (!provider) {
+          alert("Please install Phantom wallet");
+          return;
+        }
+
+        const resp = await provider.connect();
+
+        const publicKey = resp.publicKey;
+
+        document.getElementById("status").innerText =
+          "Connected: " + publicKey.toString();
+
+        // Create connection
+        const connection = new solanaWeb3.Connection(
+          solanaWeb3.clusterApiUrl("devnet")
+        );
+
+        const balance = await connection.getBalance(publicKey);
+
+        document.getElementById("balance").innerText =
+          "Balance: " +
+          (balance / solanaWeb3.LAMPORTS_PER_SOL).toFixed(4) +
+          " SOL";
+
+      } catch (err) {
+        console.error(err);
+
+        document.getElementById("status").innerText =
+          "Connection failed";
+      }
+    }
+  </script>
+
+</body>
 </html>
